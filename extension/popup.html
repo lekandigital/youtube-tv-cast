@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Cast YouTube to TV</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon-32.png" alt="" width="20" height="20">
+    <h1>Cast to TV</h1>
+    <span id="tv-pill" class="pill">Checking…</span>
+    <button id="settings-toggle" class="icon small" type="button" title="Box address" aria-label="Box address and help" aria-expanded="false" aria-controls="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>
+    </button>
+  </header>
+
+  <section id="settings" class="settings" aria-label="Box address" hidden>
+    <form id="server-form">
+      <input id="server" type="url" spellcheck="false" required aria-label="Box address">
+      <button type="submit">Save</button>
+    </form>
+    <p class="hint">Default <code>http://192.168.86.152:8016</code>. Shortcut: <kbd>⌥</kbd><kbd>⇧</kbd><kbd>Y</kbd>. Right-click a video link, or select text with links in it, to play from any page.</p>
+  </section>
+
+  <!-- What the TV is playing, with the scrubber and controls -->
+  <section class="card now" aria-label="On the TV">
+    <div class="now-head">
+      <div class="now-text">
+        <p id="tv-title" class="title muted">…</p>
+        <p id="tv-sub" class="sub"></p>
+      </div>
+      <span id="tv-state" class="state"></span>
+    </div>
+
+    <div class="scrub">
+      <input id="seek" type="range" min="0" max="100" step="1" value="0" disabled aria-label="Position in the video">
+      <div class="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
+    </div>
+
+    <div class="transport">
+      <button id="previous" class="icon" type="button" disabled title="Previous video" aria-label="Previous video">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></svg></button>
+      <button id="back10" class="icon text" type="button" disabled title="Back 10 seconds" aria-label="Back 10 seconds">↺ 10</button>
+      <button id="playpause" class="icon big" type="button" disabled title="Play or pause" aria-label="Play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="pp-icon" d="M8 5v14l11-7z"/></svg></button>
+      <button id="fwd10" class="icon text" type="button" disabled title="Forward 10 seconds" aria-label="Forward 10 seconds">10 ↻</button>
+      <button id="next" class="icon" type="button" disabled title="Next video" aria-label="Next video">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+    </div>
+
+    <div class="extras">
+      <span class="group" role="group" aria-label="TV volume">
+        <button id="volume_down" class="icon small" type="button" title="Volume down" aria-label="Volume down">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M15 11h6v2h-6z"/></svg></button>
+        <button id="mute" class="icon small" type="button" title="Mute" aria-label="Mute">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M15.6 9.2 17 7.8l2 2 2-2 1.4 1.4-2 2 2 2-1.4 1.4-2-2-2 2-1.4-1.4 2-2z"/></svg></button>
+        <button id="volume_up" class="icon small" type="button" title="Volume up" aria-label="Volume up">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path d="M17 8h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg></button>
+      </span>
+      <span class="group">
+        <button id="stop" class="icon small" type="button" disabled title="Stop (back to the TV's home screen)" aria-label="Stop">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg></button>
+        <button id="tv_off" class="icon small" type="button" title="Turn the TV off" aria-label="Turn the TV off">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9h-2z"/><path d="M7.1 6.3l1.4 1.4a6 6 0 1 0 7 0l1.4-1.4a8 8 0 1 1-9.8 0z"/></svg></button>
+      </span>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="What to play">
+    <button type="button" role="tab" id="tab-queue" aria-controls="panel-queue" aria-selected="false">Up next <span id="queue-count" class="count"></span></button>
+    <button type="button" role="tab" id="tab-video" aria-controls="panel-video" aria-selected="true">This video</button>
+    <button type="button" role="tab" id="tab-list" aria-controls="panel-list" aria-selected="false">Add links</button>
+  </nav>
+
+  <!-- The playlist: click to play, drag to reorder, × to remove -->
+  <section class="card flush" id="panel-queue" role="tabpanel" aria-labelledby="tab-queue" hidden>
+    <ol id="queue" class="queue" aria-label="Playlist. Alt+Up and Alt+Down move a video, Enter plays it, Delete removes it."></ol>
+    <p id="queue-empty" class="empty" hidden>No playlist yet. Paste some links under <b>Add links</b>.</p>
+    <div id="pending" class="pending" hidden>
+      <span>Order changed</span>
+      <span class="actions">
+        <button id="undo" type="button" class="quiet">Undo</button>
+        <button id="apply" type="button" class="primary slim">Apply</button>
+      </span>
+    </div>
+    <div class="queue-foot">
+      <span id="queue-note" class="state"></span>
+      <button id="clear-queue" type="button" class="quiet">Clear list</button>
+    </div>
+  </section>
+
+  <section class="card" id="panel-video" role="tabpanel" aria-labelledby="tab-video" hidden>
+    <p id="video-title" class="title">Looking at this tab…</p>
+    <button id="cast" class="primary" type="button" disabled>Play on TV</button>
+    <label class="check" id="from-time-row"><input type="checkbox" id="from-time"> <span id="from-time-label">Start where I am</span></label>
+    <label class="check" id="pause-here-row"><input type="checkbox" id="pause-here"> Pause it here</label>
+  </section>
+
+  <section class="card" id="panel-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+    <textarea id="links" rows="6" spellcheck="false" aria-label="YouTube links"
+      placeholder="Paste YouTube links: one per line, or any text with links in it. They play in this order."></textarea>
+    <div class="row">
+      <span id="links-count" class="state">No links yet</span>
+      <span class="actions">
+        <button id="paste" type="button" class="quiet">Paste</button>
+        <button id="clear" type="button" class="quiet" hidden>Clear</button>
+      </span>
+    </div>
+    <button id="cast-list" class="primary" type="button" disabled>Play as a playlist</button>
+    <button id="add-list" type="button" hidden disabled>Add to Up next</button>
+  </section>
+
+  <p id="message" class="message" role="status" aria-live="polite"></p>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

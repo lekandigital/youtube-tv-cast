@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Cast YouTube to TV",
+  "version": "1.2.0",
+  "description": "Plays the YouTube video you're watching, or a pasted list of links as a playlist, on your TV through a small bridge service on another computer.",
+  "action": {
+    "default_title": "Cast YouTube to TV",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "storage",
+    "clipboardRead"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://m.youtube.com/*",
+    "https://music.youtube.com/*",
+    "http://192.168.86.152/*",
+    "http://10.42.0.1/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "optional_host_permissions": [
+    "http://*/*"
+  ],
+  "commands": {
+    "cast-current": {
+      "suggested_key": {
+        "default": "Alt+Shift+Y"
+      },
+      "description": "Play this YouTube video on the TV"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# Template: install.sh fills in __USER__ and __HOME__ for the box account.
+[Unit]
+Description=YouTube to TV bridge (opens videos in the TV's YouTube app over ADB) :8016
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+Group=__USER__
+WorkingDirectory=__HOME__/youtube-tv-bridge
+Environment=PORT=8016
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# TV_ADB_SERIALS, TV_NAME: see bridge.env.example
+EnvironmentFile=-__HOME__/youtube-tv-bridge/bridge.env
+ExecStart=/usr/bin/python3 -I __HOME__/youtube-tv-bridge/server.py
+Restart=always
+RestartSec=3
+SyslogIdentifier=youtube-tv-bridge
+
+[Install]
+WantedBy=multi-user.target

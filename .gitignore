@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+# Per-box settings (TV serials, name): copy box/bridge.env.example
+box/bridge.env
+# The playlist the bridge keeps (on the box, or from a local dry run)
+queue.json
+box/queue.json
